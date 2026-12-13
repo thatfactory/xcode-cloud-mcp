@@ -1,0 +1,8 @@
+{
+  "publish.yml": {
+    "publish": {
+      "reason": "npm trusted publishing requires a GitHub-hosted runner for this OIDC job.",
+      "revisitWhen": "npm supports trusted publishing on the self-hosted Mac."
+    }
+  }
+}
