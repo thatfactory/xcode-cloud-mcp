@@ -1,0 +1,40 @@
+[
+  {
+    "build" : "27B52",
+    "skills" : {
+      "adopt-c-bounds-safety" : "813350dd111d28161834c7c5d52d2651baaae747bfd616bf4d2c382c3ccc7994",
+      "app-intents-specialist" : "62c04640b3016b0862b3ebf33017bded75865e27a361adb18fe7bc11eda2005d",
+      "app-intents-whats-new-27" : "ba7f139f478d887ca6a27f5f8862b602799e0f6fdd35f256d241d8ca1ea147c3",
+      "app-resizability" : "c51eb9b534fa754156c3365a7b1c648902d34e046635740297c6a2dfe21cd6c9",
+      "audit-xcode-security-settings" : "101d982824523d9cbbdf001c80a6efc4bb16595b4631ae53dbd98174b8f9fc5d",
+      "building-document-based-swiftui-applications" : "851f5d32a5810e623ca787aa218fc969facffaf19beb74eb9e542d6656377362",
+      "device-interaction" : "60b3835f4a4fa4c8f6eb9272d3d7b41de1b3f827fdece95f8d86675c896560dd",
+      "modernize-tests" : "a135acf8a49579f5a65bc3398d4cbda56c7d4facd77a5918d15756ce461a7039",
+      "swiftui-specialist" : "322b6512277651cfbd827dba856882dc1ca7c61d7d592f159fba91f7ccb1bf5f",
+      "swiftui-whats-new-27" : "cba25f0c653d15537057a0f9b1472590cafb34d7de6cd882e2fad590eb75baeb",
+      "xctrace" : "c4432f69f5425e0800283f020ab9b1fcdf7fd7a513363a493fa04c4993a579db"
+    },
+    "version" : "27.2"
+  },
+  {
+    "build" : "27C47",
+    "skills" : {
+      "adopt-c-bounds-safety" : "ffaafc172da356c5209b66cdc7e86726cfe2e2f32fafab0de4568c830d883890",
+      "app-intents-specialist" : "0754a494d8f84540120916f05f0c6d4aad64d40a257348e621c1b2391d3ad683",
+      "app-intents-whats-new-27" : "84918bf333efbd09cc7af6548e33d0a70e4e8f88db1431e1d30197ad7802828d",
+      "app-resizability" : "ec59a22cada3b3d310822b27661cb6188e028d7ace757cb1906bde8fb41f02d1",
+      "audit-xcode-security-settings" : "2c668ac0f71ec10196cfbdf750707087f60df0719d6f1647694b12cad8502689",
+      "building-document-based-swiftui-applications" : "63bc4ecc2a126c4d037c4327816d32db671e2608f2426705670ddccb0393d676",
+      "device-interaction" : "438d8f44ad7e8fd99d919954aa5c17ab1d0002ac31d28582fc8e6f9e7faced6f",
+      "foundation-models-specialist" : "f3b6096dcfd03e979e17b5413116294a430a255845d12fdff653658e26b57b19",
+      "macos-touch-gestures" : "939d67bb23876b570210be8aac92d5ae3307849bc0ae21c2881f701500adfd55",
+      "modernize-tests" : "025cedf72b187cf53e40709d2efa5cdcfd3e3299b10e661508bc6da097d21b59",
+      "siri-app-integration" : "4b031a5272340a28a8283f70085e646035347600d247435451efd551c29fb473",
+      "siri-evaluations" : "dbd792f8b851404c97ec3c84149e22ca201e31fbdee654dbacbfd0817f04a5c0",
+      "swiftui-specialist" : "24fbc2b42e44cce0a3fc9adb8e079f5c884865667b27342efe9a4d64abc2271a",
+      "swiftui-whats-new-27" : "75a6828d9be2f55cdfceba751af19d3439b2dadb62d87b86fe45211572c3f58c",
+      "xctrace" : "cad4b18a0e9c1467b7ec340a83de13b9dea16ab8960ed9dc06a38a5536769b16"
+    },
+    "version" : "27.3"
+  }
+]
