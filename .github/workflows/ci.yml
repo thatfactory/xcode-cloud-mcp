@@ -3,14 +3,24 @@ name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: [main, '**']
+  pull_request:
+    branches: [main]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  format:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    name: Swift Format
+    runs-on: [self-hosted, macOS]
+    steps:
+      - uses: actions/checkout@v6
+      - run: AgentGuidelines/Scripts/swift_format.sh lint-strict Package.swift Sources Tests
   test:
+    if: github.event_name == 'push'
     name: Test
     runs-on: [self-hosted, macOS]
     steps:
@@ -20,9 +30,9 @@ jobs:
           clean: true
 
       - name: Validate latest Codex review policy
-        uses: thatfactory/agent-guidelines/.github/actions/codex-review-policy@d14aeead02dec10485176453565e488c11a3e8d2
+        uses: thatfactory/agent-guidelines/.github/actions/codex-review-policy@777b03036970e90c699cf4eaf2fc5d3904442d18
         with:
-          profile: review-only
+          profile: full
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
@@ -37,8 +47,8 @@ jobs:
 
   review-policy:
     name: Review policy
-    needs: [test]
-    if: ${{ always() }}
+    needs: [test, format]
+    if: ${{ always() && github.event_name == 'push' }}
     runs-on: [self-hosted, macOS]
     permissions: {}
     steps:
