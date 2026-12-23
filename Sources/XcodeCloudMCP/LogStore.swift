@@ -13,7 +13,17 @@ actor LogStore {
     private var active = Set<String>()
     private let manager = FileManager.default
 
-    init(base: URL = FileManager.default.temporaryDirectory) {
+    /// Keep the same host-selected temporary directory across upgrades and rollback.
+    static func temporaryBase(_ environment: [String: String]) -> URL {
+        for key in ["TMPDIR", "TMP", "TEMP"] {
+            if let path = environment[key], !path.isEmpty {
+                return URL(fileURLWithPath: path, isDirectory: true)
+            }
+        }
+        return FileManager.default.temporaryDirectory
+    }
+
+    init(base: URL = LogStore.temporaryBase(ProcessInfo.processInfo.environment)) {
         root = base.appending(path: "xcode-cloud-mcp/build-logs", directoryHint: .isDirectory)
     }
 

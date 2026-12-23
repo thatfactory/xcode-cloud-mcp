@@ -152,6 +152,14 @@ enum Smoke {
         } else {
             let invalid = try send("tools/call", ["name": "start_build", "arguments": Object()])
             try require(invalid["isError"] as? Bool == true, "Missing workflow did not fail validation")
+            let identifier = UUID().uuidString
+            let directory = base.appendingPathComponent("xcode-cloud-mcp/build-logs/" + identifier)
+            try mkdir(directory)
+            let cleanup = try send(
+                "tools/call", ["name": "cleanup_saved_logs", "arguments": ["buildRunId": identifier]])
+            try require(
+                cleanup["isError"] as? Bool != true && !manager.fileExists(atPath: directory.path),
+                "Cleanup ignored the host temporary directory")
             try input.fileHandleForWriting.close()
         }
         let deadline = Date().addingTimeInterval(10)
@@ -187,7 +195,7 @@ enum Smoke {
         process.currentDirectoryURL = base
         process.environment = [
             "PATH": ProcessInfo.processInfo.environment["PATH"] ?? "/usr/bin:/bin",
-            "HOME": base.path, "npm_config_cache": base.appendingPathComponent("npm cache").path,
+            "HOME": base.path, "TMPDIR": base.path, "npm_config_cache": base.appendingPathComponent("npm cache").path,
             "npm_config_update_notifier": "false", "npm_config_fetch_retries": "1",
             "APP_STORE_KEY_ID": "key", "APP_STORE_ISSUER_ID": "issuer", "APP_STORE_PRIVATE_KEY": "fixture",
         ]
