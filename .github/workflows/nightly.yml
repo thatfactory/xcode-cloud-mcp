@@ -1,4 +1,3 @@
----
 name: Nightly Tests
 
 run-name: Nightly Tests ${{ inputs.mode }} ${{ inputs.slot }}
@@ -17,28 +16,33 @@ on:
         type: string
         required: false
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   nightly_tests:
+    if: github.ref == 'refs/heads/main'
     name: Nightly Tests
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 30
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
-          clean: true
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+          persist-credentials: false
+      - name: Log active toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun swiftc --version
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
-
-      - name: Install Dependencies
-        run: npm ci
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --offline --omit=optional --ignore-scripts
 
       - name: Run Tests
-        run: npm test
+        run: npm run check

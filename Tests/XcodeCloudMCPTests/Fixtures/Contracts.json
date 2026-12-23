@@ -1,0 +1,1384 @@
+{
+  "resources": {
+    "ciProducts": {
+      "data": [
+        {
+          "type": "ciProducts",
+          "id": "product",
+          "attributes": {
+            "name": "Demo",
+            "productType": "APP",
+            "createdDate": "2026-03-30T10:00:00Z"
+          }
+        }
+      ]
+    },
+    "ciProducts/product/workflows": {
+      "data": [
+        {
+          "type": "ciWorkflows",
+          "id": "flow",
+          "attributes": {
+            "name": "Checks",
+            "description": "CI",
+            "clean": false,
+            "isEnabled": true,
+            "actions": [
+              {
+                "name": "Build",
+                "actionType": "ARCHIVE",
+                "scheme": "Demo",
+                "buildDistributionAudience": "APP_STORE_ELIGIBLE"
+              }
+            ],
+            "branchStartCondition": {
+              "autoCancel": true
+            }
+          },
+          "relationships": {
+            "xcodeVersion": {
+              "data": {
+                "id": "xcode",
+                "type": "ciXcodeVersions"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ciWorkflows/flow": {
+      "data": {
+        "type": "ciWorkflows",
+        "id": "flow",
+        "attributes": {
+          "name": "Checks",
+          "description": "CI",
+          "clean": false,
+          "isEnabled": true,
+          "actions": [
+            {
+              "name": "Build",
+              "actionType": "ARCHIVE",
+              "scheme": "Demo",
+              "buildDistributionAudience": "APP_STORE_ELIGIBLE"
+            }
+          ],
+          "branchStartCondition": {
+            "autoCancel": true
+          }
+        },
+        "relationships": {
+          "xcodeVersion": {
+            "data": {
+              "id": "xcode",
+              "type": "ciXcodeVersions"
+            }
+          }
+        }
+      },
+      "included": [
+        {
+          "type": "ciXcodeVersions",
+          "id": "xcode",
+          "attributes": {
+            "name": "Xcode",
+            "version": "27",
+            "testDestinations": [
+              {}
+            ]
+          }
+        }
+      ]
+    },
+    "ciWorkflows/flow/buildRuns": {
+      "data": [
+        {
+          "type": "ciBuildRuns",
+          "id": "run",
+          "attributes": {
+            "number": 42,
+            "executionProgress": "COMPLETE",
+            "completionStatus": "SUCCEEDED",
+            "sourceCommit": {
+              "commitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "isPullRequestBuild": false
+          },
+          "relationships": {
+            "workflow": {
+              "data": {
+                "id": "flow",
+                "type": "ciWorkflows"
+              }
+            },
+            "sourceBranchOrTag": {
+              "data": {
+                "type": "scmGitReferences",
+                "id": "source"
+              }
+            }
+          }
+        }
+      ],
+      "included": [
+        {
+          "type": "scmGitReferences",
+          "id": "source",
+          "attributes": {
+            "canonicalName": "refs/heads/main",
+            "kind": "BRANCH"
+          }
+        }
+      ]
+    },
+    "ciBuildRuns": {
+      "data": {
+        "type": "ciBuildRuns",
+        "id": "run",
+        "attributes": {
+          "number": 42,
+          "executionProgress": "COMPLETE",
+          "completionStatus": "SUCCEEDED",
+          "sourceCommit": {
+            "commitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "isPullRequestBuild": false
+        },
+        "relationships": {
+          "workflow": {
+            "data": {
+              "id": "flow",
+              "type": "ciWorkflows"
+            }
+          },
+          "sourceBranchOrTag": {
+            "data": {
+              "type": "scmGitReferences",
+              "id": "source"
+            }
+          }
+        }
+      }
+    },
+    "ciBuildRuns/run": {
+      "data": {
+        "type": "ciBuildRuns",
+        "id": "run",
+        "attributes": {
+          "number": 42,
+          "executionProgress": "COMPLETE",
+          "completionStatus": "SUCCEEDED",
+          "sourceCommit": {
+            "commitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "isPullRequestBuild": false
+        },
+        "relationships": {
+          "workflow": {
+            "data": {
+              "id": "flow",
+              "type": "ciWorkflows"
+            }
+          },
+          "sourceBranchOrTag": {
+            "data": {
+              "type": "scmGitReferences",
+              "id": "source"
+            }
+          }
+        }
+      },
+      "included": [
+        {
+          "type": "scmGitReferences",
+          "id": "source",
+          "attributes": {
+            "canonicalName": "refs/heads/main",
+            "kind": "BRANCH"
+          }
+        }
+      ]
+    },
+    "ciBuildRuns/run/builds": {
+      "data": [
+        {
+          "type": "builds",
+          "id": "build",
+          "attributes": {
+            "version": "42",
+            "expired": false,
+            "processingState": "VALID",
+            "buildAudienceType": "APP_STORE_ELIGIBLE"
+          },
+          "relationships": {
+            "app": {
+              "data": {
+                "type": "apps",
+                "id": "app"
+              }
+            },
+            "preReleaseVersion": {
+              "data": {
+                "type": "preReleaseVersions",
+                "id": "pre"
+              }
+            }
+          }
+        }
+      ],
+      "included": [
+        {
+          "type": "preReleaseVersions",
+          "id": "pre",
+          "attributes": {
+            "platform": "IOS",
+            "version": "1.0"
+          }
+        }
+      ]
+    },
+    "ciBuildRuns/run/actions": {
+      "data": [
+        {
+          "id": "action"
+        }
+      ]
+    },
+    "ciBuildActions/action/artifacts": {
+      "data": [
+        {
+          "id": "SCREENSHOT",
+          "attributes": {
+            "fileType": "SCREENSHOT",
+            "fileName": "SCREENSHOT.txt",
+            "fileSize": 5
+          }
+        },
+        {
+          "id": "VIDEO",
+          "attributes": {
+            "fileType": "VIDEO",
+            "fileName": "VIDEO.txt",
+            "fileSize": 5
+          }
+        },
+        {
+          "id": "RESULT_BUNDLE",
+          "attributes": {
+            "fileType": "RESULT_BUNDLE",
+            "fileName": "RESULT_BUNDLE.txt",
+            "fileSize": 5
+          }
+        },
+        {
+          "id": "TEST_PRODUCTS",
+          "attributes": {
+            "fileType": "TEST_PRODUCTS",
+            "fileName": "TEST_PRODUCTS.txt",
+            "fileSize": 5
+          }
+        },
+        {
+          "id": "LOG_BUNDLE",
+          "attributes": {
+            "fileType": "LOG_BUNDLE",
+            "fileName": "LOG_BUNDLE.txt",
+            "fileSize": 5
+          }
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "list_products",
+      "input": {},
+      "calls": [
+        {
+          "path": "/v1/ciProducts",
+          "query": {
+            "limit": "200"
+          },
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "products": [
+          {
+            "id": "product",
+            "name": "Demo",
+            "productType": "APP",
+            "createdDate": "2026-03-30T10:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "list_workflows",
+      "input": {
+        "productId": "product"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciProducts/product/workflows",
+          "query": {
+            "limit": "200"
+          },
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "workflows": [
+          {
+            "id": "flow",
+            "name": "Checks",
+            "description": "CI",
+            "isEnabled": true,
+            "clean": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "get_workflow_details",
+      "input": {
+        "workflowId": "flow"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {
+            "include": "repository,xcodeVersion,macOsVersion"
+          },
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "workflow": {
+          "id": "flow",
+          "general": {
+            "name": "Checks",
+            "description": "CI",
+            "isEnabled": true,
+            "isLockedForEditing": null,
+            "clean": false
+          },
+          "environment": {
+            "repository": null,
+            "xcodeVersion": {
+              "id": "xcode",
+              "name": "Xcode",
+              "version": "27",
+              "supportedTestDestinations": 1
+            },
+            "macOsVersion": null
+          },
+          "startConditions": {
+            "branch": {
+              "autoCancel": true
+            },
+            "manualBranch": null,
+            "pullRequest": null,
+            "manualPullRequest": null,
+            "scheduled": null,
+            "tag": null,
+            "manualTag": null
+          },
+          "actions": [
+            {
+              "name": "Build",
+              "actionType": "ARCHIVE",
+              "platform": null,
+              "scheme": "Demo",
+              "destination": null,
+              "buildDistributionAudience": "APP_STORE_ELIGIBLE",
+              "deploymentPreparation": "TestFlight and App Store",
+              "isRequiredToPass": null,
+              "testConfiguration": null
+            }
+          ],
+          "postActions": [],
+          "testFlightDistribution": {
+            "status": "UNSUPPORTED_BY_APPLE_API",
+            "automaticTesterGroupAssignment": "UNKNOWN",
+            "nextAction": "In Xcode or App Store Connect, edit the workflow and add a TestFlight Internal Testing post-action, then select the internal tester group. Archive eligibility alone does not assign builds to testers."
+          },
+          "postActionsNote": "Post-actions are not exposed by Apple API; the empty list does not mean none are configured. Configure a TestFlight internal-group post-action in Xcode or App Store Connect."
+        }
+      }
+    },
+    {
+      "name": "start_build",
+      "input": {
+        "workflowId": "flow",
+        "clean": false,
+        "buildRunId": "run",
+        "sourceBranchOrTagId": "source",
+        "pullRequestId": "pr"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciBuildRuns",
+          "query": {},
+          "method": "POST",
+          "body": {
+            "data": {
+              "type": "ciBuildRuns",
+              "attributes": {
+                "clean": false
+              },
+              "relationships": {
+                "workflow": {
+                  "data": {
+                    "type": "ciWorkflows",
+                    "id": "flow"
+                  }
+                },
+                "sourceBranchOrTag": {
+                  "data": {
+                    "type": "scmGitReferences",
+                    "id": "source"
+                  }
+                },
+                "pullRequest": {
+                  "data": {
+                    "type": "scmPullRequests",
+                    "id": "pr"
+                  }
+                },
+                "buildRun": {
+                  "data": {
+                    "type": "ciBuildRuns",
+                    "id": "run"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "result": {
+        "operation": {
+          "type": "start_build",
+          "applied": true
+        },
+        "buildRun": {
+          "id": "run",
+          "workflowId": "flow",
+          "number": 42,
+          "executionProgress": "COMPLETE",
+          "completionStatus": "SUCCEEDED",
+          "isPullRequestBuild": false,
+          "sourceCommit": {
+            "commitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      }
+    },
+    {
+      "name": "list_build_runs",
+      "input": {
+        "workflowId": "flow",
+        "sourceCommitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciWorkflows/flow/buildRuns",
+          "query": {
+            "include": "sourceBranchOrTag",
+            "sort": "-number",
+            "limit": "20"
+          },
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "buildRuns": [
+          {
+            "id": "run",
+            "workflowId": "flow",
+            "number": 42,
+            "executionProgress": "COMPLETE",
+            "completionStatus": "SUCCEEDED",
+            "sourceCommitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sourceRef": "refs/heads/main",
+            "sourceRefId": "source",
+            "sourceRefKind": "BRANCH",
+            "isPullRequestBuild": false,
+            "startReason": null
+          }
+        ],
+        "scan": {
+          "scannedCount": 1,
+          "hasMore": false,
+          "unverifiedSourceCount": 0
+        }
+      }
+    },
+    {
+      "name": "get_build_run_testflight_builds",
+      "input": {
+        "buildRunId": "run",
+        "workflowId": "flow",
+        "appId": "app",
+        "platforms": [
+          "IOS"
+        ],
+        "expectedSourceRef": "refs/heads/main",
+        "expectedSourceCommitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciBuildRuns/run",
+          "query": {
+            "include": "workflow,sourceBranchOrTag"
+          },
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildRuns/run/builds",
+          "query": {
+            "include": "app,preReleaseVersion",
+            "fields[apps]": "bundleId",
+            "fields[builds]": "version,expired,processingState,buildAudienceType,app,preReleaseVersion",
+            "fields[preReleaseVersions]": "platform,version",
+            "limit": "200"
+          },
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "status": "ready",
+        "buildRun": {
+          "id": "run",
+          "workflowId": "flow",
+          "executionProgress": "COMPLETE",
+          "completionStatus": "SUCCEEDED",
+          "sourceCommitSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sourceRef": "refs/heads/main",
+          "sourceRefId": "source",
+          "sourceRefKind": "BRANCH",
+          "isPullRequestBuild": false,
+          "startReason": null
+        },
+        "appId": "app",
+        "platforms": [
+          {
+            "platform": "IOS",
+            "status": "ready",
+            "reasons": [],
+            "build": {
+              "id": "build",
+              "platform": "IOS",
+              "marketingVersion": "1.0",
+              "buildNumber": "42",
+              "processingState": "VALID",
+              "buildAudienceType": "APP_STORE_ELIGIBLE",
+              "expired": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "get_build_issues",
+      "input": {
+        "buildRunId": "run"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciBuildRuns/run",
+          "query": {},
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "buildRun": {
+          "id": "run",
+          "workflowId": "flow",
+          "number": 42,
+          "executionProgress": "COMPLETE",
+          "completionStatus": "SUCCEEDED"
+        },
+        "issueCounts": {
+          "analyzerWarnings": 0,
+          "errors": 0,
+          "testFailures": 0,
+          "warnings": 0
+        }
+      }
+    },
+    {
+      "name": "get_build_logs",
+      "input": {
+        "buildRunId": "run"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciBuildRuns/run",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildRuns/run/actions",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildActions/action/artifacts",
+          "query": {},
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "buildRun": {
+          "id": "run",
+          "workflowId": "flow",
+          "number": 42,
+          "executionProgress": "COMPLETE",
+          "completionStatus": "SUCCEEDED"
+        },
+        "issueCounts": {
+          "analyzerWarnings": 0,
+          "errors": 0,
+          "testFailures": 0,
+          "warnings": 0
+        },
+        "artifacts": [
+          {
+            "id": "LOG_BUNDLE",
+            "fileName": "LOG_BUNDLE.txt",
+            "fileSize": 5
+          }
+        ],
+        "savedLogsDirectory": "BASE/xcode-cloud-mcp/build-logs/run",
+        "savedLogs": [],
+        "summary": {
+          "parsedArtifactCount": 0,
+          "errorHighlightCount": 0,
+          "warningHighlightCount": 0
+        },
+        "failedTests": [],
+        "highlights": [],
+        "excerpt": ""
+      }
+    },
+    {
+      "name": "materialize_build_logs",
+      "input": {
+        "buildRunId": "run"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciBuildRuns/run",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildRuns/run/actions",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildActions/action/artifacts",
+          "query": {},
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "buildRun": {
+          "id": "run",
+          "workflowId": "flow",
+          "number": 42,
+          "executionProgress": "COMPLETE",
+          "completionStatus": "SUCCEEDED"
+        },
+        "artifacts": [
+          {
+            "id": "LOG_BUNDLE",
+            "fileName": "LOG_BUNDLE.txt",
+            "fileSize": 5
+          }
+        ],
+        "savedLogsDirectory": "BASE/xcode-cloud-mcp/build-logs/run",
+        "savedLogs": []
+      }
+    },
+    {
+      "name": "cleanup_saved_logs",
+      "input": {
+        "buildRunId": "absent"
+      },
+      "calls": [],
+      "result": {
+        "removedDirectory": "BASE/xcode-cloud-mcp/build-logs/absent",
+        "removed": false
+      }
+    },
+    {
+      "name": "get_test_results",
+      "input": {
+        "buildRunId": "run"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciBuildRuns/run",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildRuns/run/actions",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildActions/action/artifacts",
+          "query": {},
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "buildRun": {
+          "id": "run",
+          "number": 42,
+          "workflowId": "flow",
+          "completionStatus": "SUCCEEDED"
+        },
+        "issueCounts": {
+          "analyzerWarnings": 0,
+          "errors": 0,
+          "testFailures": 0,
+          "warnings": 0
+        },
+        "resultBundles": [
+          {
+            "id": "RESULT_BUNDLE",
+            "fileName": "RESULT_BUNDLE.txt",
+            "fileSize": 5
+          }
+        ],
+        "savedLogsDirectory": "BASE/xcode-cloud-mcp/build-logs/run",
+        "savedLogs": [],
+        "summary": {
+          "parsedLogArtifactCount": 0,
+          "errorHighlightCount": 0,
+          "warningHighlightCount": 0
+        },
+        "failedTests": [],
+        "highlights": []
+      }
+    },
+    {
+      "name": "get_failed_tests",
+      "input": {
+        "buildRunId": "run"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciBuildRuns/run",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildRuns/run/actions",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildActions/action/artifacts",
+          "query": {},
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "buildRun": {
+          "id": "run",
+          "number": 42,
+          "workflowId": "flow",
+          "completionStatus": "SUCCEEDED"
+        },
+        "savedLogsDirectory": "BASE/xcode-cloud-mcp/build-logs/run",
+        "savedLogs": [],
+        "failedTests": []
+      }
+    },
+    {
+      "name": "get_test_artifacts",
+      "input": {
+        "buildRunId": "run"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciBuildRuns/run",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildRuns/run/actions",
+          "query": {},
+          "method": "GET",
+          "body": null
+        },
+        {
+          "path": "/v1/ciBuildActions/action/artifacts",
+          "query": {},
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "buildRun": {
+          "id": "run",
+          "number": 42,
+          "workflowId": "flow"
+        },
+        "screenshots": [
+          {
+            "id": "SCREENSHOT",
+            "fileName": "SCREENSHOT.txt",
+            "fileSize": 5
+          }
+        ],
+        "videos": [
+          {
+            "id": "VIDEO",
+            "fileName": "VIDEO.txt",
+            "fileSize": 5
+          }
+        ],
+        "resultBundles": [
+          {
+            "id": "RESULT_BUNDLE",
+            "fileName": "RESULT_BUNDLE.txt",
+            "fileSize": 5
+          }
+        ],
+        "testProducts": [
+          {
+            "id": "TEST_PRODUCTS",
+            "fileName": "TEST_PRODUCTS.txt",
+            "fileSize": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "configure_manual_release_candidate",
+      "input": {
+        "workflowId": "flow",
+        "branch": "main",
+        "scheme": "Demo",
+        "buildDistributionAudience": "APP_STORE_ELIGIBLE"
+      },
+      "calls": [
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {},
+          "method": "PATCH",
+          "body": {
+            "data": {
+              "type": "ciWorkflows",
+              "id": "flow",
+              "attributes": {
+                "branchStartCondition": null,
+                "pullRequestStartCondition": null,
+                "scheduledStartCondition": null,
+                "tagStartCondition": null,
+                "manualPullRequestStartCondition": null,
+                "manualTagStartCondition": null,
+                "manualBranchStartCondition": {
+                  "source": {
+                    "isAllMatch": false,
+                    "patterns": [
+                      {
+                        "pattern": "main",
+                        "isPrefix": false
+                      }
+                    ]
+                  }
+                },
+                "actions": [
+                  {
+                    "name": "Release Candidate",
+                    "actionType": "ARCHIVE",
+                    "platform": "MACOS",
+                    "destination": "ANY_MAC",
+                    "scheme": "Demo",
+                    "buildDistributionAudience": "APP_STORE_ELIGIBLE",
+                    "isRequiredToPass": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {
+            "include": "repository,xcodeVersion,macOsVersion"
+          },
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "operation": {
+          "applied": true,
+          "type": "configure_manual_release_candidate"
+        },
+        "workflow": {
+          "id": "flow",
+          "general": {
+            "name": "Checks",
+            "description": "CI",
+            "isEnabled": true,
+            "isLockedForEditing": null,
+            "clean": false
+          },
+          "environment": {
+            "repository": null,
+            "xcodeVersion": {
+              "id": "xcode",
+              "name": "Xcode",
+              "version": "27",
+              "supportedTestDestinations": 1
+            },
+            "macOsVersion": null
+          },
+          "startConditions": {
+            "branch": {
+              "autoCancel": true
+            },
+            "manualBranch": null,
+            "pullRequest": null,
+            "manualPullRequest": null,
+            "scheduled": null,
+            "tag": null,
+            "manualTag": null
+          },
+          "actions": [
+            {
+              "name": "Build",
+              "actionType": "ARCHIVE",
+              "platform": null,
+              "scheme": "Demo",
+              "destination": null,
+              "buildDistributionAudience": "APP_STORE_ELIGIBLE",
+              "deploymentPreparation": "TestFlight and App Store",
+              "isRequiredToPass": null,
+              "testConfiguration": null
+            }
+          ],
+          "postActions": [],
+          "testFlightDistribution": {
+            "status": "UNSUPPORTED_BY_APPLE_API",
+            "automaticTesterGroupAssignment": "UNKNOWN",
+            "nextAction": "In Xcode or App Store Connect, edit the workflow and add a TestFlight Internal Testing post-action, then select the internal tester group. Archive eligibility alone does not assign builds to testers."
+          },
+          "postActionsNote": "Post-actions are not exposed by Apple API; the empty list does not mean none are configured. Configure a TestFlight internal-group post-action in Xcode or App Store Connect."
+        }
+      }
+    },
+    {
+      "name": "set_workflow_enabled",
+      "input": {
+        "workflowId": "flow",
+        "enabled": false
+      },
+      "calls": [
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {},
+          "method": "PATCH",
+          "body": {
+            "data": {
+              "type": "ciWorkflows",
+              "id": "flow",
+              "attributes": {
+                "isEnabled": false
+              }
+            }
+          }
+        },
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {
+            "include": "repository,xcodeVersion,macOsVersion"
+          },
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "operation": {
+          "applied": true,
+          "enabled": false,
+          "type": "set_workflow_enabled"
+        },
+        "workflow": {
+          "id": "flow",
+          "general": {
+            "name": "Checks",
+            "description": "CI",
+            "isEnabled": true,
+            "isLockedForEditing": null,
+            "clean": false
+          },
+          "environment": {
+            "repository": null,
+            "xcodeVersion": {
+              "id": "xcode",
+              "name": "Xcode",
+              "version": "27",
+              "supportedTestDestinations": 1
+            },
+            "macOsVersion": null
+          },
+          "startConditions": {
+            "branch": {
+              "autoCancel": true
+            },
+            "manualBranch": null,
+            "pullRequest": null,
+            "manualPullRequest": null,
+            "scheduled": null,
+            "tag": null,
+            "manualTag": null
+          },
+          "actions": [
+            {
+              "name": "Build",
+              "actionType": "ARCHIVE",
+              "platform": null,
+              "scheme": "Demo",
+              "destination": null,
+              "buildDistributionAudience": "APP_STORE_ELIGIBLE",
+              "deploymentPreparation": "TestFlight and App Store",
+              "isRequiredToPass": null,
+              "testConfiguration": null
+            }
+          ],
+          "postActions": [],
+          "testFlightDistribution": {
+            "status": "UNSUPPORTED_BY_APPLE_API",
+            "automaticTesterGroupAssignment": "UNKNOWN",
+            "nextAction": "In Xcode or App Store Connect, edit the workflow and add a TestFlight Internal Testing post-action, then select the internal tester group. Archive eligibility alone does not assign builds to testers."
+          },
+          "postActionsNote": "Post-actions are not exposed by Apple API; the empty list does not mean none are configured. Configure a TestFlight internal-group post-action in Xcode or App Store Connect."
+        }
+      }
+    },
+    {
+      "name": "update_workflow_general",
+      "input": {
+        "workflowId": "flow",
+        "name": "New",
+        "clean": false
+      },
+      "calls": [
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {},
+          "method": "PATCH",
+          "body": {
+            "data": {
+              "type": "ciWorkflows",
+              "id": "flow",
+              "attributes": {
+                "clean": false,
+                "name": "New"
+              }
+            }
+          }
+        },
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {
+            "include": "repository,xcodeVersion,macOsVersion"
+          },
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "operation": {
+          "applied": true,
+          "changedFields": [
+            "name",
+            "clean"
+          ],
+          "type": "update_workflow_general"
+        },
+        "workflow": {
+          "id": "flow",
+          "general": {
+            "name": "Checks",
+            "description": "CI",
+            "isEnabled": true,
+            "isLockedForEditing": null,
+            "clean": false
+          },
+          "environment": {
+            "repository": null,
+            "xcodeVersion": {
+              "id": "xcode",
+              "name": "Xcode",
+              "version": "27",
+              "supportedTestDestinations": 1
+            },
+            "macOsVersion": null
+          },
+          "startConditions": {
+            "branch": {
+              "autoCancel": true
+            },
+            "manualBranch": null,
+            "pullRequest": null,
+            "manualPullRequest": null,
+            "scheduled": null,
+            "tag": null,
+            "manualTag": null
+          },
+          "actions": [
+            {
+              "name": "Build",
+              "actionType": "ARCHIVE",
+              "platform": null,
+              "scheme": "Demo",
+              "destination": null,
+              "buildDistributionAudience": "APP_STORE_ELIGIBLE",
+              "deploymentPreparation": "TestFlight and App Store",
+              "isRequiredToPass": null,
+              "testConfiguration": null
+            }
+          ],
+          "postActions": [],
+          "testFlightDistribution": {
+            "status": "UNSUPPORTED_BY_APPLE_API",
+            "automaticTesterGroupAssignment": "UNKNOWN",
+            "nextAction": "In Xcode or App Store Connect, edit the workflow and add a TestFlight Internal Testing post-action, then select the internal tester group. Archive eligibility alone does not assign builds to testers."
+          },
+          "postActionsNote": "Post-actions are not exposed by Apple API; the empty list does not mean none are configured. Configure a TestFlight internal-group post-action in Xcode or App Store Connect."
+        }
+      }
+    },
+    {
+      "name": "update_workflow_start_conditions",
+      "input": {
+        "workflowId": "flow",
+        "branchStartCondition": null
+      },
+      "calls": [
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {},
+          "method": "PATCH",
+          "body": {
+            "data": {
+              "type": "ciWorkflows",
+              "id": "flow",
+              "attributes": {
+                "branchStartCondition": null
+              }
+            }
+          }
+        },
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {
+            "include": "repository,xcodeVersion,macOsVersion"
+          },
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "operation": {
+          "applied": true,
+          "changedFields": [
+            "branchStartCondition"
+          ],
+          "type": "update_workflow_start_conditions"
+        },
+        "workflow": {
+          "id": "flow",
+          "general": {
+            "name": "Checks",
+            "description": "CI",
+            "isEnabled": true,
+            "isLockedForEditing": null,
+            "clean": false
+          },
+          "environment": {
+            "repository": null,
+            "xcodeVersion": {
+              "id": "xcode",
+              "name": "Xcode",
+              "version": "27",
+              "supportedTestDestinations": 1
+            },
+            "macOsVersion": null
+          },
+          "startConditions": {
+            "branch": {
+              "autoCancel": true
+            },
+            "manualBranch": null,
+            "pullRequest": null,
+            "manualPullRequest": null,
+            "scheduled": null,
+            "tag": null,
+            "manualTag": null
+          },
+          "actions": [
+            {
+              "name": "Build",
+              "actionType": "ARCHIVE",
+              "platform": null,
+              "scheme": "Demo",
+              "destination": null,
+              "buildDistributionAudience": "APP_STORE_ELIGIBLE",
+              "deploymentPreparation": "TestFlight and App Store",
+              "isRequiredToPass": null,
+              "testConfiguration": null
+            }
+          ],
+          "postActions": [],
+          "testFlightDistribution": {
+            "status": "UNSUPPORTED_BY_APPLE_API",
+            "automaticTesterGroupAssignment": "UNKNOWN",
+            "nextAction": "In Xcode or App Store Connect, edit the workflow and add a TestFlight Internal Testing post-action, then select the internal tester group. Archive eligibility alone does not assign builds to testers."
+          },
+          "postActionsNote": "Post-actions are not exposed by Apple API; the empty list does not mean none are configured. Configure a TestFlight internal-group post-action in Xcode or App Store Connect."
+        }
+      }
+    },
+    {
+      "name": "update_workflow_actions",
+      "input": {
+        "workflowId": "flow",
+        "actions": [
+          {
+            "name": "Build",
+            "actionType": "ARCHIVE",
+            "scheme": "Demo",
+            "buildDistributionAudience": "APP_STORE_ELIGIBLE"
+          }
+        ]
+      },
+      "calls": [
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {},
+          "method": "PATCH",
+          "body": {
+            "data": {
+              "type": "ciWorkflows",
+              "id": "flow",
+              "attributes": {
+                "actions": [
+                  {
+                    "name": "Build",
+                    "actionType": "ARCHIVE",
+                    "destination": null,
+                    "buildDistributionAudience": "APP_STORE_ELIGIBLE",
+                    "testConfiguration": null,
+                    "scheme": "Demo",
+                    "platform": null,
+                    "isRequiredToPass": null
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "path": "/v1/ciWorkflows/flow",
+          "query": {
+            "include": "repository,xcodeVersion,macOsVersion"
+          },
+          "method": "GET",
+          "body": null
+        }
+      ],
+      "result": {
+        "operation": {
+          "actionCount": 1,
+          "applied": true,
+          "type": "update_workflow_actions"
+        },
+        "workflow": {
+          "id": "flow",
+          "general": {
+            "name": "Checks",
+            "description": "CI",
+            "isEnabled": true,
+            "isLockedForEditing": null,
+            "clean": false
+          },
+          "environment": {
+            "repository": null,
+            "xcodeVersion": {
+              "id": "xcode",
+              "name": "Xcode",
+              "version": "27",
+              "supportedTestDestinations": 1
+            },
+            "macOsVersion": null
+          },
+          "startConditions": {
+            "branch": {
+              "autoCancel": true
+            },
+            "manualBranch": null,
+            "pullRequest": null,
+            "manualPullRequest": null,
+            "scheduled": null,
+            "tag": null,
+            "manualTag": null
+          },
+          "actions": [
+            {
+              "name": "Build",
+              "actionType": "ARCHIVE",
+              "platform": null,
+              "scheme": "Demo",
+              "destination": null,
+              "buildDistributionAudience": "APP_STORE_ELIGIBLE",
+              "deploymentPreparation": "TestFlight and App Store",
+              "isRequiredToPass": null,
+              "testConfiguration": null
+            }
+          ],
+          "postActions": [],
+          "testFlightDistribution": {
+            "status": "UNSUPPORTED_BY_APPLE_API",
+            "automaticTesterGroupAssignment": "UNKNOWN",
+            "nextAction": "In Xcode or App Store Connect, edit the workflow and add a TestFlight Internal Testing post-action, then select the internal tester group. Archive eligibility alone does not assign builds to testers."
+          },
+          "postActionsNote": "Post-actions are not exposed by Apple API; the empty list does not mean none are configured. Configure a TestFlight internal-group post-action in Xcode or App Store Connect."
+        }
+      }
+    }
+  ]
+}

@@ -1,8 +1,16 @@
 {
   "publish.yml": {
+    "intel": {
+      "reason": "The trusted Mac is Apple silicon. The Intel executable must pass an offline install and MCP handshake on native x86_64 macOS 26.",
+      "revisitWhen": "Approved self-hosted Intel macOS 26 capacity becomes available."
+    },
     "publish": {
       "reason": "npm trusted publishing requires a GitHub-hosted runner for this OIDC job.",
       "revisitWhen": "npm supports trusted publishing on the self-hosted Mac."
+    },
+    "verify-intel": {
+      "reason": "Native x86_64 macOS is needed to verify the exact version from npm selects and runs the Intel package.",
+      "revisitWhen": "Approved self-hosted Intel macOS 26 capacity becomes available."
     }
   }
 }

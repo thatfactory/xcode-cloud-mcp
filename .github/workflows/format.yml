@@ -1,0 +1,24 @@
+name: Pull request formatting
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, macOS]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Log active toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun swiftc --version
+      - run: AgentGuidelines/Scripts/swift_format.sh lint-strict Package.swift Sources Tests Scripts

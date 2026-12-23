@@ -1,62 +1,67 @@
----
 name: CI
 
 on:
   push:
     branches: [main, '**']
-  pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  format:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+  swift-format:
     name: Swift Format
     runs-on: [self-hosted, macOS]
     steps:
-      - uses: actions/checkout@v6
-      - run: AgentGuidelines/Scripts/swift_format.sh lint-strict Package.swift Sources Tests
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Log active toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun swiftc --version
+      - run: AgentGuidelines/Scripts/swift_format.sh lint-strict Package.swift Sources Tests Scripts
+
   test:
-    if: github.event_name == 'push'
     name: Test
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 30
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
-          clean: true
-
+          persist-credentials: false
+      - name: Log active toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun swiftc --version
+      - run: AgentGuidelines/Scripts/validate_consumer_setup.swift
+      - run: AgentGuidelines/Scripts/validate_ci_runners.swift
       - name: Validate latest Codex review policy
         uses: thatfactory/agent-guidelines/.github/actions/codex-review-policy@777b03036970e90c699cf4eaf2fc5d3904442d18
         with:
           profile: full
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Run Tests
-        run: npm test
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --offline --omit=optional --ignore-scripts
+      - run: swift build --disable-automatic-resolution
+      - run: swift test --disable-automatic-resolution
+      - run: npm run smoke
 
   review-policy:
     name: Review policy
-    needs: [test, format]
-    if: ${{ always() && github.event_name == 'push' }}
+    needs: [swift-format, test]
+    if: ${{ always() }}
     runs-on: [self-hosted, macOS]
     permissions: {}
     steps:
       - name: Require CI to pass
         env:
           CI_PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
-        run: |
-          if [[ "$CI_PASSED" != "true" ]]; then
-            echo "::error::A CI job failed, was cancelled, or was skipped."
-            exit 1
-          fi
+        run: test "$CI_PASSED" = true

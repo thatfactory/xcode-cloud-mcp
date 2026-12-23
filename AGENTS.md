@@ -20,9 +20,11 @@ If the checkout is dirty, another worktree uses the branch, synchronization fail
 
 Read [README](README.md), affected tool contracts, and the validation commands in `package.json`. Preserve build/workflow identity, pagination, log and artifact handling, privacy boundaries, and safe uncertain-operation recovery. Keep App Store Connect credentials, private logs, signed artifact URLs, and operational state out of source and PRs. Starting builds, editing live workflows, and publishing releases require authorization within the current task.
 
+AppLogger uses ☁️ with subsystem `com.thatfactory.xcode-cloud-mcp`. Keep diagnostics static and provider details out of logs. Read [migration and dependencies](Documentation/Migration.md) for the validated SDK, resource and native transport boundaries.
+
 ## CI runner
 
-Runner labels: `self-hosted`, `macOS`. Trusted repository branch pushes publish the checks for each PR head. Review external contributions before placing the exact changes on a maintainer-controlled branch. Keep approval required for all external contributors and do not approve fork workflows on the persistent runner. The npm publish job uses a GitHub-hosted runner for OIDC trusted publishing.
+Runner labels: `self-hosted`, `macOS`. Trusted repository branch pushes publish the checks for each PR head. Review external contributions before placing the exact changes on a maintainer-controlled branch. Keep approval required for all external contributors and do not approve fork workflows on the persistent runner. The npm publish job uses a GitHub-hosted runner for OIDC trusted publishing. Native Intel package verification uses hosted macOS 26 Intel runners as recorded in [.github/hosted-runner-exceptions.json](.github/hosted-runner-exceptions.json).
 
 ## Implementation flow
 
@@ -132,5 +134,3 @@ Batch accepted P0/P1 fixes, verify them locally, rerun affected checks, and disp
 
 Before merge, rerun the latest published review-policy check, confirm no required review is pending, no unresolved P0/P1 blocker remains, every thread is dispositioned and resolved, required checks pass on the current head, and existing human approval or merge authorization is satisfied. A bot thumbs-up is not a substitute for required GitHub approval. Opening a PR does not authorize merging it.
 <!-- END THATFACTORY PR LIFECYCLE CONTRACT v5 -->
-
-
