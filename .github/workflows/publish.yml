@@ -1,54 +1,151 @@
----
 name: Publish to npm
 
 on:
   release:
-    types:
-      - published
+    types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Leave blank for a dry run. For publication, select the matching published GitHub release tag as the workflow ref.
+        required: false
+        type: string
 
 permissions:
-  id-token: write
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.release.tag_name || github.ref }}
-  cancel-in-progress: true
+  group: npm-publish-${{ github.event.release.tag_name || inputs.tag || github.sha }}
+  cancel-in-progress: false
+
+env:
+  SOURCE_SHA: ${{ github.sha }}
+  RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  REHEARSAL: ${{ github.event_name == 'workflow_dispatch' && !inputs.tag }}
 
 jobs:
-  publish:
-    name: Publish Package
-    runs-on: ubuntu-latest
+  preflight:
+    name: Verify source and build once
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 60
+    outputs:
+      digest: ${{ steps.stage.outputs.digest }}
+      tag: ${{ steps.identity.outputs.tag }}
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v6
-        with:
-          clean: true
-          ref: ${{ github.event.release.tag_name || github.ref }}
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          registry-url: https://registry.npmjs.org
-          package-manager-cache: false
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Run Tests
-        run: npm test
-
-      - name: Verify Release Tag Matches package.json
-        if: github.event_name == 'release'
+      - name: Resolve immutable published release
+        if: env.REHEARSAL != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          PACKAGE_VERSION="$(node -p "require('./package.json').version")"
-          RELEASE_TAG="${{ github.event.release.tag_name }}"
-
-          if [ "$PACKAGE_VERSION" != "$RELEASE_TAG" ]; then
-            echo "Release tag $RELEASE_TAG does not match package.json version $PACKAGE_VERSION"
-            exit 1
+          case "$RELEASE_TAG" in ''|*[!0-9A-Za-z._-]*) exit 1 ;; esac
+          test "$GITHUB_REF" = "refs/tags/$RELEASE_TAG"
+          read -r OBJECT_SHA OBJECT_TYPE < <(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object | [.sha, .type] | @tsv')
+          if [ "$OBJECT_TYPE" = tag ]; then
+            read -r OBJECT_SHA OBJECT_TYPE < <(gh api "repos/$GITHUB_REPOSITORY/git/tags/$OBJECT_SHA" --jq '.object | [.sha, .type] | @tsv')
           fi
+          test "$OBJECT_TYPE" = commit
+          test "$OBJECT_SHA" = "$GITHUB_SHA"
+          STATUS="$(gh api "repos/$GITHUB_REPOSITORY/compare/$OBJECT_SHA...main" --jq .status)"
+          test "$STATUS" = identical || test "$STATUS" = ahead
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" | jq -e '(.draft == false) and (.prerelease == false)'
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve package version
+        id: identity
+        run: |
+          VERSION="$(jq -er .version package.json)"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          if [ "$REHEARSAL" != true ]; then test "$VERSION" = "$RELEASE_TAG"; fi
+          echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Log active toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun swiftc --version
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.20.0
+          package-manager-cache: false
+      - run: npm ci --offline --omit=optional --ignore-scripts
+      - run: swift test --disable-automatic-resolution
+      - name: Pack both binaries and smoke the exact parent on Apple silicon
+        id: stage
+        env:
+          RELEASE_TAG: ${{ steps.identity.outputs.tag }}
+        run: swift Scripts/Distribution.swift stage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: inspected-npm-${{ github.sha }}
+          path: .build/npm-release/
+          if-no-files-found: error
+          compression-level: 0
 
-      - name: Publish Package
-        run: npm publish --access public
+  intel:
+    name: Inspect exact artifacts on Intel
+    needs: preflight
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    env: &verified
+      RELEASE_TAG: ${{ needs.preflight.outputs.tag }}
+      MANIFEST_SHA256: ${{ needs.preflight.outputs.digest }}
+    steps:
+      - &checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - &setup
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.20.0
+          package-manager-cache: false
+      - &download
+        uses: actions/download-artifact@v8
+        with:
+          name: inspected-npm-${{ github.sha }}
+          path: .build/npm-release/
+      - run: swift Scripts/Distribution.swift inspect
+
+  publish:
+    name: Publish inspected tarballs under candidate
+    if: github.event_name == 'release' || inputs.tag != ''
+    needs: [preflight, intel]
+    runs-on: macos-26
+
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env: *verified
+    steps:
+      - *checkout
+      - *setup
+      - *download
+      - run: swift Scripts/Distribution.swift publish
+
+  verify-arm:
+    name: Verify candidate from npm on Apple silicon
+    needs: [preflight, publish]
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 15
+    env: *verified
+    steps:
+      - *checkout
+      - *setup
+      - *download
+      - run: swift Scripts/Distribution.swift registry
+
+  verify-intel:
+    name: Verify candidate from npm on Intel
+    needs: [preflight, publish]
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    env: *verified
+    steps:
+      - *checkout
+      - *setup
+      - *download
+      - run: swift Scripts/Distribution.swift registry

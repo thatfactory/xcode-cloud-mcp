@@ -1,43 +1,62 @@
----
 name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: [main, '**']
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  swift-format:
+    name: Swift Format
+    runs-on: [self-hosted, macOS]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Log active toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun swiftc --version
+      - run: AgentGuidelines/Scripts/swift_format.sh lint-strict Package.swift Sources Tests Scripts
+
   test:
     name: Test
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 30
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
-          clean: true
-
+          persist-credentials: false
+      - name: Log active toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun swiftc --version
+      - run: AgentGuidelines/Scripts/validate_consumer_setup.swift
+      - run: AgentGuidelines/Scripts/validate_ci_runners.swift
       - name: Validate latest Codex review policy
-        uses: thatfactory/agent-guidelines/.github/actions/codex-review-policy@d14aeead02dec10485176453565e488c11a3e8d2
+        uses: thatfactory/agent-guidelines/.github/actions/codex-review-policy@777b03036970e90c699cf4eaf2fc5d3904442d18
         with:
-          profile: review-only
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+          profile: full
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Run Tests
-        run: npm test
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --offline --omit=optional --ignore-scripts
+      - run: swift build --disable-automatic-resolution
+      - run: swift test --disable-automatic-resolution
+      - run: npm run smoke
 
   review-policy:
     name: Review policy
-    needs: [test]
+    needs: [swift-format, test]
     if: ${{ always() }}
     runs-on: [self-hosted, macOS]
     permissions: {}
@@ -45,8 +64,4 @@ jobs:
       - name: Require CI to pass
         env:
           CI_PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
-        run: |
-          if [[ "$CI_PASSED" != "true" ]]; then
-            echo "::error::A CI job failed, was cancelled, or was skipped."
-            exit 1
-          fi
+        run: test "$CI_PASSED" = true

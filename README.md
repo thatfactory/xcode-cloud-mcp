@@ -1,10 +1,14 @@
 <p align="center">
+  <a href="https://developer.apple.com/swift/"><img alt="Swift Version" src="https://img.shields.io/badge/Swift-6.4-ea7a50.svg?logo=swift&logoColor=white"></a>
+  <a href="https://developer.apple.com/xcode/"><img alt="Xcode Version" src="https://img.shields.io/badge/Xcode-27-50ace8.svg?logo=xcode&logoColor=white"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/Platforms-macOS%2026%2B-lightgrey.svg?logo=apple&logoColor=white">
   <a href="https://www.npmjs.com/package/@thatfactory/xcode-cloud-mcp"><img alt="NPM" src="https://img.shields.io/badge/NPM-ready-CB3837.svg?logo=npm&logoColor=white"></a>
   <a href="https://developers.openai.com/codex/mcp"><img alt="Codex MCP" src="https://img.shields.io/badge/Codex-MCP-1F70C1.svg?logo=icloud&logoColor=white"></a>
   <a href="https://docs.anthropic.com/en/docs/claude-code/mcp"><img alt="Claude MCP" src="https://img.shields.io/badge/Claude-MCP-D97757.svg?logo=claude&logoColor=white"></a>
   <a href="https://en.wikipedia.org/wiki/MIT_License"><img alt="License" src="https://img.shields.io/badge/License-MIT-67ac5b.svg?logo=googledocs&logoColor=white"></a>
   <a href="https://github.com/thatfactory/xcode-cloud-mcp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/thatfactory/xcode-cloud-mcp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/thatfactory/xcode-cloud-mcp/actions/workflows/nightly.yml"><img alt="Nightly" src="https://github.com/thatfactory/xcode-cloud-mcp/actions/workflows/nightly.yml/badge.svg"></a>
+  <a href="https://github.com/thatfactory/xcode-cloud-mcp/actions/workflows/publish.yml"><img alt="Publish" src="https://github.com/thatfactory/xcode-cloud-mcp/actions/workflows/publish.yml/badge.svg"></a>
 </p>
 
 # xcode-cloud-mcp
@@ -49,12 +53,19 @@ Apple's public App Store Connect API does not expose an operation for canceling 
 
 ## Requirements
 
-- Node.js `20+`
+- macOS 26 or later on Apple silicon or Intel
+- Node.js `20+` with optional dependencies enabled for npm installation
 - App Store Connect API credentials with access to Xcode Cloud
+
+### Upgrading from 0.8.0
+
+Version `0.9.0` ships prebuilt Swift executables. Keep the existing command, working directory and environment. For a pinned host use `npx -y @thatfactory/xcode-cloud-mcp@0.9.0` and restart the host. A direct `node dist/index.js` invocation still works in an installed package or after a local build. Internal JavaScript module imports and TypeScript declarations are retired. No other CLI flags are required. The server reads newline-delimited MCP messages on stdin, reserves stdout for responses and exits when the host closes the input stream. Wait for the response to each outstanding request before closing stdin.
+
+For Windows, Linux, older macOS, or rollback, pin `npx -y @thatfactory/xcode-cloud-mcp@0.8.0` and restart. Do not retry a build or workflow edit after losing a response. Reconcile with `list_build_runs` or `get_workflow_details` first. See the [migration notes](https://github.com/thatfactory/xcode-cloud-mcp/blob/main/Documentation/Migration.md) for compatibility limits and rollback evidence.
 
 ## Environment Variables
 
-Primary names:
+Process variables override matching keys in `.env` in the working directory. Set `DOTENV_CONFIG_PATH` to use a specific file. Only launch the server in a trusted working directory. Primary names take precedence over aliases.
 
 - `APPSTORE_CONNECT_API_KEY_ID`
 - `APPSTORE_CONNECT_API_ISSUER_ID`
@@ -204,27 +215,6 @@ Important restriction:
 - for MCP edits to work reliably, disable the `Restrict Editing` checkbox for that workflow before using the write tools
 - if Apple still rejects the request after that, use a stronger API key role such as `Admin`
 
-## Local Development
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Run tests:
-
-```bash
-npm test
-```
-
-Build the package:
-
-```bash
-npm run build
-```
-
-
 ### Manual TestFlight release candidates
 
 `configure_manual_release_candidate` converts an existing workflow to one macOS archive action (`ARCHIVE`, `MACOS`, `ANY_MAC`) with manual starts from an exact branch. It replaces the entire action list and all seven start conditions in one PATCH, clearing automatic branch, pull-request, tag, and scheduled starts plus manual tag and pull-request starts. Fetch `get_workflow_details` first if you need to retain the original configuration. The preset preserves the workflow's enabled state, name, environment, and clean-build setting; enable a disabled workflow separately when ready.
@@ -260,3 +250,21 @@ The tool verifies the run and workflow, reads the run's linked builds, and verif
 - `blocked` reports per-platform reasons such as a failed or canceled run, app mismatch, internal-only or expired build, missing or unknown evidence, or ambiguous eligible builds. A run, workflow, or requested source mismatch produces an MCP error.
 
 A successful archive can precede upload and processing in App Store Connect. When the overall status is `ready`, pass the exact `build.id` values to [app-store-connect-mcp](https://github.com/thatfactory/app-store-connect-mcp) or another consumer that rechecks eligibility before TestFlight distribution. Beta review and group assignment are separate App Store Connect operations.
+
+
+## Local development
+
+Use Swift 6.4 with Xcode 27 and Node 24 for development. The npm packages require no compiler during installation.
+
+```sh
+npm ci --offline --omit=optional --ignore-scripts
+AgentGuidelines/Scripts/validate_consumer_setup.swift
+AgentGuidelines/Scripts/validate_ci_runners.swift
+AgentGuidelines/Scripts/sync_codex_review_policy.swift check --consumer-root . --profile full
+AgentGuidelines/Scripts/swift_format.sh format-and-lint Package.swift Sources Tests Scripts
+swift build --disable-automatic-resolution
+npm run check
+npm run build
+```
+
+`npm run check` runs Swift Testing and exercises the packed launcher. `npm run build` stages a development install for `node dist/index.js`. See [distribution](Documentation/Distribution.md) for the offline release rehearsal and publication gates.

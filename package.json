@@ -1,12 +1,12 @@
 {
   "name": "@thatfactory/xcode-cloud-mcp",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "MCP server for configuring Xcode Cloud workflows, starting builds, and retrieving build logs, issues, and test artifacts.",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",
   "files": [
-    "dist"
+    "dist/index.js"
   ],
   "bin": {
     "xcode-cloud-mcp": "dist/index.js"
@@ -14,27 +14,20 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "clean": "rm -rf dist",
-    "prepack": "npm run clean && npm run build",
-    "test": "node --import tsx --test tests/**/*.test.ts"
-  },
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.28.0",
-    "dotenv": "^17.3.1",
-    "fflate": "^0.8.2",
-    "jsonwebtoken": "^9.0.3",
-    "zod": "^4.3.6"
-  },
-  "devDependencies": {
-    "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^24.10.1",
-    "tsx": "^4.21.0",
-    "typescript": "^6.0.2"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thatfactory/xcode-cloud-mcp.git"
+  },
+  "private": true,
+  "scripts": {
+    "build": "swift Scripts/Distribution.swift local",
+    "test": "swift test --disable-automatic-resolution",
+    "smoke": "swift Scripts/Distribution.swift check",
+    "check": "npm test && npm run smoke",
+    "release:offline": "swift Scripts/Distribution.swift rehearse"
+  },
+  "optionalDependencies": {
+    "@thatfactory/xcode-cloud-mcp-darwin-arm64": "0.9.0",
+    "@thatfactory/xcode-cloud-mcp-darwin-x64": "0.9.0"
   }
 }

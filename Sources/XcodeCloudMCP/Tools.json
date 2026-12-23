@@ -1,0 +1,925 @@
+[
+  {
+    "name": "list_products",
+    "description": "List Xcode Cloud products available to the configured App Store Connect account. Automatically paginates through all results.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {}
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "list_workflows",
+    "description": "List workflows for a given Xcode Cloud product. Automatically paginates through all results.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "productId"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "get_workflow_details",
+    "description": "Retrieve detailed Xcode Cloud workflow configuration, including environment, start conditions, actions, and enabled state.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "workflowId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "workflowId"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "start_build",
+    "title": "Start Xcode Cloud Build",
+    "description": "Start exactly one new Xcode Cloud build through Apple's public App Store Connect API. Each successful invocation creates a new build run, and repeating the same call can create another build. Individual build-run cancellation is not supported by Apple's public API.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "workflowId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clean": {
+          "description": "Override clean-build behavior for this run only.",
+          "type": "boolean"
+        },
+        "sourceBranchOrTagId": {
+          "description": "App Store Connect scmGitReferences resource ID, not a branch or tag name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "pullRequestId": {
+          "description": "App Store Connect scmPullRequests resource ID, not a pull-request number.",
+          "type": "string",
+          "minLength": 1
+        },
+        "buildRunId": {
+          "description": "Optional prior build-run ID or xcode-cloud://build-run URI.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "workflowId"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "destructiveHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "list_build_runs",
+    "description": "Scan recent build runs for a workflow with source provenance. Optionally filter by outcome and full source commit SHA. The scan reports whether additional runs remain beyond the limit.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "workflowId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "all",
+            "failed",
+            "pending",
+            "running",
+            "succeeded"
+          ]
+        },
+        "limit": {
+          "description": "Maximum number of runs scanned before filtering. Defaults to 20.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "sourceCommitSha": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "workflowId"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "get_build_run_testflight_builds",
+    "title": "Resolve TestFlight Builds from an Xcode Cloud Run",
+    "description": "Verify an exact run, workflow and App Store Connect app, then look up the externally eligible builds linked to the run. For automatic handoff, supply both the expected canonical branch ref and full source commit SHA. Use build IDs only when the overall status is ready.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "buildRunId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact run ID or xcode-cloud://build-run URI."
+        },
+        "workflowId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Expected workflow ID or xcode-cloud://workflow URI."
+        },
+        "appId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Expected App Store Connect app resource ID."
+        },
+        "platforms": {
+          "minItems": 1,
+          "maxItems": 4,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "IOS",
+              "MAC_OS",
+              "TV_OS",
+              "VISION_OS"
+            ]
+          }
+        },
+        "expectedSourceRef": {
+          "type": "string",
+          "pattern": "^refs\\/heads\\/.+$"
+        },
+        "expectedSourceCommitSha": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "buildRunId",
+        "workflowId",
+        "appId",
+        "platforms"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    },
+    "outputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "pending",
+            "blocked"
+          ]
+        },
+        "buildRun": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "workflowId": {
+              "type": "string"
+            },
+            "executionProgress": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "completionStatus": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sourceCommitSha": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sourceRef": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sourceRefId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sourceRefKind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "BRANCH",
+                    "TAG"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "isPullRequestBuild": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "startReason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "workflowId",
+            "executionProgress",
+            "completionStatus",
+            "sourceCommitSha",
+            "sourceRef",
+            "sourceRefId",
+            "sourceRefKind",
+            "isPullRequestBuild",
+            "startReason"
+          ],
+          "additionalProperties": false
+        },
+        "appId": {
+          "type": "string"
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "platform": {
+                "type": "string",
+                "enum": [
+                  "IOS",
+                  "MAC_OS",
+                  "TV_OS",
+                  "VISION_OS"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ready",
+                  "pending",
+                  "blocked"
+                ]
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "build": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "platform": {
+                    "type": "string",
+                    "enum": [
+                      "IOS",
+                      "MAC_OS",
+                      "TV_OS",
+                      "VISION_OS"
+                    ]
+                  },
+                  "marketingVersion": {
+                    "type": "string"
+                  },
+                  "buildNumber": {
+                    "type": "string"
+                  },
+                  "processingState": {
+                    "type": "string",
+                    "const": "VALID"
+                  },
+                  "buildAudienceType": {
+                    "type": "string",
+                    "const": "APP_STORE_ELIGIBLE"
+                  },
+                  "expired": {
+                    "type": "boolean",
+                    "const": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "platform",
+                  "marketingVersion",
+                  "buildNumber",
+                  "processingState",
+                  "buildAudienceType",
+                  "expired"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "platform",
+              "status",
+              "reasons"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "status",
+        "buildRun",
+        "appId",
+        "platforms"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_build_issues",
+    "description": "Resolve a build and return build identity plus issue counts from Xcode Cloud.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "buildRunId": {
+          "type": "string"
+        },
+        "workflowId": {
+          "type": "string"
+        },
+        "buildNumber": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "buildSelector": {
+          "type": "string",
+          "enum": [
+            "latest",
+            "latestFailing"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "get_build_logs",
+    "description": "Resolve a build, download text-like log artifacts, save them under a temporary local directory, and return a compact summary with failed tests, highlights, and saved log paths that local agents can inspect with grep or cat.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "buildRunId": {
+          "type": "string"
+        },
+        "workflowId": {
+          "type": "string"
+        },
+        "buildNumber": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "buildSelector": {
+          "type": "string",
+          "enum": [
+            "latest",
+            "latestFailing"
+          ]
+        },
+        "maxCharacters": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "materialize_build_logs",
+    "description": "Resolve a build, download and extract text-like log artifacts into a local temporary directory, and return saved file paths for grep or cat based investigation.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "buildRunId": {
+          "type": "string"
+        },
+        "workflowId": {
+          "type": "string"
+        },
+        "buildNumber": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "buildSelector": {
+          "type": "string",
+          "enum": [
+            "latest",
+            "latestFailing"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "cleanup_saved_logs",
+    "description": "Remove saved local log directories either for one build run or for all directories older than a retention window.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "buildRunId": {
+          "type": "string"
+        },
+        "maxAgeHours": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 720
+        }
+      }
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "get_test_results",
+    "description": "Resolve a build and return build-level test summary information, saved local log paths, detected failed tests, and result bundle metadata.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "buildRunId": {
+          "type": "string"
+        },
+        "workflowId": {
+          "type": "string"
+        },
+        "buildNumber": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "buildSelector": {
+          "type": "string",
+          "enum": [
+            "latest",
+            "latestFailing"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "get_failed_tests",
+    "description": "Resolve a build, ensure logs are materialized locally, and return only the detected failed tests with their assertion messages when available.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "buildRunId": {
+          "type": "string"
+        },
+        "workflowId": {
+          "type": "string"
+        },
+        "buildNumber": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "buildSelector": {
+          "type": "string",
+          "enum": [
+            "latest",
+            "latestFailing"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "get_test_artifacts",
+    "description": "Resolve a build and return metadata plus download URLs for UI test artifacts and result bundles.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "buildRunId": {
+          "type": "string"
+        },
+        "workflowId": {
+          "type": "string"
+        },
+        "buildNumber": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "buildSelector": {
+          "type": "string",
+          "enum": [
+            "latest",
+            "latestFailing"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "configure_manual_release_candidate",
+    "description": "Replace all actions with one macOS archive and all start conditions with manual builds from one exact branch. Requires TestFlight Deployment Preparation. Preserves enabled state. Does not configure tester-group post-actions; use Xcode or App Store Connect for those.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "workflowId": {
+          "type": "string"
+        },
+        "scheme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "buildDistributionAudience": {
+          "type": "string",
+          "enum": [
+            "INTERNAL_ONLY",
+            "APP_STORE_ELIGIBLE"
+          ]
+        }
+      },
+      "required": [
+        "workflowId",
+        "scheme",
+        "branch",
+        "buildDistributionAudience"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "set_workflow_enabled",
+    "description": "Explicitly enable or disable one Xcode Cloud workflow.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "workflowId": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "workflowId",
+        "enabled"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "update_workflow_general",
+    "description": "Explicitly update general workflow fields such as name, description, and clean build behavior.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "workflowId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "clean": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "workflowId"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "update_workflow_start_conditions",
+    "description": "Explicitly update workflow start conditions. Pass null to remove a condition.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "workflowId": {
+          "type": "string"
+        },
+        "branchStartCondition": {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "manualBranchStartCondition": {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pullRequestStartCondition": {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "manualPullRequestStartCondition": {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scheduledStartCondition": {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tagStartCondition": {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "manualTagStartCondition": {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "workflowId"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
+    "name": "update_workflow_actions",
+    "description": "Explicitly replace the full workflow actions array. This should be used only when the caller intends to send the final desired action list.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "workflowId": {
+          "type": "string"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "actionType": {
+                "type": "string"
+              },
+              "destination": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "buildDistributionAudience": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "INTERNAL_ONLY",
+                      "APP_STORE_ELIGIBLE"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "testConfiguration": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "testPlanName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "testDestinations": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {}
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "scheme": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "platform": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "isRequiredToPass": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "actionType"
+            ]
+          }
+        }
+      },
+      "required": [
+        "workflowId",
+        "actions"
+      ]
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  }
+]
