@@ -365,7 +365,9 @@ enum Distribution {
     /// Wait for the candidate tag, registry hashes and provenance to agree.
     static func verifyPublished(_ artifact: Artifact) throws {
         let path = artifact.name.replacingOccurrences(of: "/", with: "%2F")
-        for attempt in 1...8 {
+        // npm may accept an upload several minutes before the signed candidate becomes visible.
+        let attempts = 33
+        for attempt in 1...attempts {
             let response = try run(["curl", "--silent", "--show-error", "--max-time", "30", "\(registry)/\(path)"])
             if let data = try? JSONSerialization.jsonObject(with: Data(response.utf8)) as? [String: Any],
                 let versions = data["versions"] as? [String: [String: Any]],
@@ -381,8 +383,8 @@ enum Distribution {
                     "Published bytes differ from the inspected artifact")
                 return
             }
-            if attempt < 8 {
-                Thread.sleep(forTimeInterval: 5)
+            if attempt < attempts {
+                Thread.sleep(forTimeInterval: 15)
             }
         }
         throw Failure("Confirm registry state and provenance for \(artifact.name) before any retry")

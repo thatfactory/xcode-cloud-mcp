@@ -115,7 +115,7 @@ jobs:
     needs: [preflight, intel]
     runs-on: macos-26
 
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
       id-token: write

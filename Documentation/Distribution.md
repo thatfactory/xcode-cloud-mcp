@@ -43,6 +43,8 @@ npm view @thatfactory/xcode-cloud-mcp dist-tags.latest
 
 ## Interrupted publication and rollback
 
+After each upload the publisher checks npm immediately and then every 15 seconds for up to 32 more checks. This allows eight minutes of waiting per package for registry visibility and provenance. Only registry reads repeat. A digest mismatch stops publication immediately. If verification times out, wait for the accepted upload to appear and reconcile it before resuming the failed job.
+
 After an interruption, preserve the original workflow artifact. Inspect all three registry versions, `candidate` tags and integrity values against its `release-artifact.json`. Use **Re-run failed jobs** in the original run to reuse those tarballs. Initial publication requires HTTP 404 for every target version. A retry skips only a matching published candidate with matching integrity and provenance and publishes only absent versions. A discrepancy or missing artifact requires investigation. Never overwrite or unpublish a version. A fresh dispatch with a nonempty tag requires selecting that same already-published release tag as the workflow ref and is only suitable before any npm package for it was published.
 
 The rollback version is `@thatfactory/xcode-cloud-mcp@0.8.0`. Its recorded integrity is `sha512-yyRXw+ScuxC6gTFPeLuwypkZRvMXINd+sFPjvnMacwuHDg+4fpJ8XhYb5BCdG6DWpWO+BB0orGnLVMnMfejtIA==`. Check the current tag and registry hash first. Restore `latest` with `npm dist-tag add @thatfactory/xcode-cloud-mcp@0.8.0 latest`, verify the result, repin affected hosts and restart. Reconcile any pending start through build listing and inspect live workflow state before considering a new write. Never repeat an ambiguous request.
